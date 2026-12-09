@@ -6,6 +6,10 @@ A **native Blazor** time picker component — a C#/Razor port of
 logic (a tiny interop module handles only scroll-lock, ripple, pointer capture and
 reduced-motion). Works in Blazor Server and WebAssembly.
 
+<p align="center">
+  <img src="docs/images/timepicker-12h.png" alt="12-hour analog clock picker, Basic theme" width="420" />
+</p>
+
 ## Layout
 
 ```

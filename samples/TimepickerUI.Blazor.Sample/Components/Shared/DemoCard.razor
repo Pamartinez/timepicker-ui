@@ -1,0 +1,32 @@
+@inject IJSRuntime JS
+
+<section id="@Id" class="demo-card">
+    <div class="demo-head">
+        <h3>@Title</h3>
+        <p>@Description</p>
+    </div>
+    <div class="demo-live">@ChildContent</div>
+    <div class="demo-code">
+        <button class="copy-btn" @onclick="CopyAsync">@(_copied ? "Copied" : "Copy")</button>
+        <pre><code>@Code</code></pre>
+    </div>
+</section>
+
+@code {
+    [Parameter, EditorRequired] public string Id { get; set; } = "";
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter] public string? Description { get; set; }
+    [Parameter, EditorRequired] public string Code { get; set; } = "";
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private bool _copied;
+
+    private async Task CopyAsync()
+    {
+        await JS.InvokeVoidAsync("navigator.clipboard.writeText", Code);
+        _copied = true;
+        StateHasChanged();
+        await Task.Delay(1500);
+        _copied = false;
+    }
+}

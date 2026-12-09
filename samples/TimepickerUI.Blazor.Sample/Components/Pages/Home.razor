@@ -1,56 +1,211 @@
 @page "/"
 @rendermode InteractiveServer
 
-<PageTitle>TimepickerUI.Blazor demo</PageTitle>
+<PageTitle>TimepickerUI.Blazor examples</PageTitle>
 
-<div style="max-width:720px;margin:2rem auto;font-family:system-ui,sans-serif">
-    <h1>TimepickerUI.Blazor</h1>
-    <p>Native C#/Razor analog clock — port of timepicker-ui. Click a field to open the picker.</p>
-
-    <div style="display:flex;flex-wrap:wrap;gap:2rem;margin-top:1.5rem">
-        <div>
-            <label style="display:block;font-size:.8rem;text-transform:uppercase;color:#666">12-hour</label>
-            <TimePicker @bind-Value="_value12"
-                        ClockType="TimePickerClockType.TwelveHour"
-                        Theme="_theme"
-                        OnConfirm="OnConfirm"
-                        OnCancel="OnCancel"
-                        OnSelectHour="OnSelectHour"
-                        OnSelectMinute="OnSelectMinute" />
-            <div style="font-size:.85rem;margin-top:.25rem">Value: <b>@_value12</b></div>
-        </div>
-
-        <div>
-            <label style="display:block;font-size:.8rem;text-transform:uppercase;color:#666">24-hour</label>
-            <TimePicker @bind-Value="_value24"
-                        ClockType="TimePickerClockType.TwentyFourHour"
-                        Theme="_theme"
-                        OnConfirm="OnConfirm" />
-            <div style="font-size:.85rem;margin-top:.25rem">Value: <b>@_value24</b></div>
-        </div>
-    </div>
-
-    <div style="margin-top:1.5rem">
-        <label style="display:block;font-size:.8rem;text-transform:uppercase;color:#666">Theme</label>
-        <select @bind="_theme" style="padding:.4rem">
-            @foreach (var t in Enum.GetValues<TimePickerTheme>())
+<div class="docs">
+    <aside class="docs-sidebar">
+        @foreach (var group in Nav.GroupBy(n => n.Group))
+        {
+            <h4>@group.Key</h4>
+            @foreach (var item in group)
             {
-                <option value="@t">@t</option>
+                <a href="#@item.Id">@item.Title</a>
             }
-        </select>
-    </div>
+        }
+    </aside>
 
-    <div style="margin-top:1.5rem">
-        <h3 style="font-size:1rem">Event log</h3>
-        <pre style="background:#f4f4f5;padding:1rem;border-radius:8px;max-height:200px;overflow:auto;font-size:.8rem">@_log</pre>
-    </div>
+    <main class="docs-main">
+        <section class="hero">
+            <p class="eyebrow">Native Blazor component</p>
+            <h1>An analog time picker<br /><span class="grad">written in C#.</span></h1>
+            <p>A Razor port of timepicker-ui. Every example below runs live, so click a field to open the picker.</p>
+            <div class="chips">
+                <span class="chip">12h &amp; 24h</span>
+                <span class="chip">12 themes</span>
+                <span class="chip">No JS clock logic</span>
+                <span class="chip">Server &amp; WASM</span>
+            </div>
+        </section>
+
+        <h2 class="group-title">Basic</h2>
+
+        <DemoCard Id="getting-started" Title="Getting started" Description="Bind a value and you're done. Clicking the input opens the modal." Code="@CodeGettingStarted">
+            <LabeledPicker Value="@_basic"><TimePicker @bind-Value="_basic" /></LabeledPicker>
+        </DemoCard>
+
+        <DemoCard Id="format-12h" Title="12-hour format" Description="An hour ring from 1 to 12 with an AM/PM toggle." Code="@Code12h">
+            <LabeledPicker Value="@_v12"><TimePicker @bind-Value="_v12" ClockType="TimePickerClockType.TwelveHour" /></LabeledPicker>
+        </DemoCard>
+
+        <DemoCard Id="format-24h" Title="24-hour format" Description="Hours 1–12 on the outer ring and 13–00 on the inner ring." Code="@Code24h">
+            <LabeledPicker Value="@_v24"><TimePicker @bind-Value="_v24" ClockType="TimePickerClockType.TwentyFourHour" /></LabeledPicker>
+        </DemoCard>
+
+        <DemoCard Id="no-animation" Title="Without animation" Description="Turns off the backdrop fade, the clock scale-in and the hand rotation." Code="@CodeNoAnim">
+            <LabeledPicker Value="@_noAnim"><TimePicker @bind-Value="_noAnim" Animation="false" /></LabeledPicker>
+        </DemoCard>
+
+        <h2 class="group-title">Themes</h2>
+
+        <DemoCard Id="themes" Title="Theme gallery" Description="Twelve built-in themes. Pick one, then open the picker." Code="@CodeTheme">
+            <div class="chips">
+                @foreach (var t in Enum.GetValues<TimePickerTheme>())
+                {
+                    <button class="chip @(t == _theme ? "active" : null)" @onclick="() => _theme = t">@t</button>
+                }
+            </div>
+            <LabeledPicker Label="12-hour" Value="@_theme12"><TimePicker @bind-Value="_theme12" Theme="_theme" /></LabeledPicker>
+            <LabeledPicker Label="24-hour" Value="@_theme24"><TimePicker @bind-Value="_theme24" Theme="_theme" ClockType="TimePickerClockType.TwentyFourHour" /></LabeledPicker>
+        </DemoCard>
+
+        <h2 class="group-title">Features</h2>
+
+        <DemoCard Id="editable" Title="Editable input" Description="Type the hour and minute into the header fields directly." Code="@CodeEditable">
+            <LabeledPicker Value="@_editable"><TimePicker @bind-Value="_editable" Editable="true" /></LabeledPicker>
+        </DemoCard>
+
+        <DemoCard Id="open-button" Title="Open from a button" Description="Keep a @@ref to the picker and call OpenAsync() from your own UI." Code="@CodeButton">
+            <LabeledPicker Value="@_button"><TimePicker @ref="_buttonPicker" @bind-Value="_button" /></LabeledPicker>
+            <button class="btn" @onclick="() => _buttonPicker!.OpenAsync()">Pick a time</button>
+        </DemoCard>
+
+        <DemoCard Id="increments" Title="Increment steps" Description="Hours snap in steps of 2 and minutes in steps of 15." Code="@CodeIncrements">
+            <LabeledPicker Value="@_increments"><TimePicker @bind-Value="_increments" IncrementHours="2" IncrementMinutes="15" /></LabeledPicker>
+        </DemoCard>
+
+        <DemoCard Id="smooth-snap" Title="Smooth hour snap" Description="On, the hand follows your pointer and snaps when you release. Off, it jumps between hours." Code="@CodeSnap">
+            <LabeledPicker Label="SmoothHourSnap = true" Value="@_snapOn"><TimePicker @bind-Value="_snapOn" SmoothHourSnap="true" /></LabeledPicker>
+            <LabeledPicker Label="SmoothHourSnap = false" Value="@_snapOff"><TimePicker @bind-Value="_snapOff" SmoothHourSnap="false" /></LabeledPicker>
+        </DemoCard>
+
+        <DemoCard Id="manual-switch" Title="Manual minute switch" Description="Stays on hours after you pick one. Click the minutes field to switch." Code="@CodeManual">
+            <LabeledPicker Value="@_manual"><TimePicker @bind-Value="_manual" AutoSwitchToMinutes="false" /></LabeledPicker>
+        </DemoCard>
+
+        <DemoCard Id="custom-labels" Title="Custom labels" Description="Change the title and button text with TimePickerLabels." Code="@CodeLabels">
+            <LabeledPicker Value="@_labels"><TimePicker @bind-Value="_labels" Labels="_customLabels" /></LabeledPicker>
+        </DemoCard>
+
+        <DemoCard Id="disabled" Title="Disabled" Description="The input is read-only and the picker won't open." Code="@CodeDisabled">
+            <LabeledPicker Value="@_disabled"><TimePicker @bind-Value="_disabled" Disabled="true" /></LabeledPicker>
+        </DemoCard>
+
+        <h2 class="group-title">Advanced</h2>
+
+        <DemoCard Id="events" Title="Event callbacks" Description="Every event the picker raises is logged below." Code="@CodeEvents">
+            <LabeledPicker Value="@_events">
+                <TimePicker @bind-Value="_events"
+                            OnOpen="@(_ => Log("open"))"
+                            OnConfirm="OnConfirm"
+                            OnCancel="@(() => Log("cancel"))"
+                            OnSelectHour="@(d => Log($"select hour {d.Hour}"))"
+                            OnSelectMinute="@(d => Log($"select minute {d.Minutes}"))"
+                            OnSelectAm="@(() => Log("select AM"))"
+                            OnSelectPm="@(() => Log("select PM"))" />
+            </LabeledPicker>
+            <pre class="event-log">@(_log.Length == 0 ? "Open the picker to see events…" : _log)</pre>
+        </DemoCard>
+
+        <DemoCard Id="multiple" Title="Multiple pickers" Description="Two separate pickers for a start and end time, with the duration worked out from both." Code="@CodeMultiple">
+            <LabeledPicker Label="Start" Value="@_start"><TimePicker @bind-Value="_start" ClockType="TimePickerClockType.TwentyFourHour" /></LabeledPicker>
+            <LabeledPicker Label="End" Value="@_end"><TimePicker @bind-Value="_end" ClockType="TimePickerClockType.TwentyFourHour" /></LabeledPicker>
+            <div class="demo-value">Duration: <b>@Duration</b></div>
+        </DemoCard>
+
+        <DemoCard Id="external-api" Title="External API" Description="Drive the picker from code with OpenAsync() and GetValue()." Code="@CodeApi">
+            <LabeledPicker Value="@_api"><TimePicker @ref="_apiPicker" @bind-Value="_api" /></LabeledPicker>
+            <button class="btn" @onclick="() => _apiPicker!.OpenAsync()">OpenAsync()</button>
+            <button class="btn outline" @onclick="ReadValue">GetValue()</button>
+            @if (_apiResult is not null)
+            {
+                <pre class="event-log">@_apiResult</pre>
+            }
+        </DemoCard>
+
+        <DemoCard Id="localization" Title="Localization" Description="Spanish labels, including the screen-reader announcements." Code="@CodeLocalization">
+            <LabeledPicker Value="@_localized"><TimePicker @bind-Value="_localized" Labels="_spanishLabels" ClockType="TimePickerClockType.TwentyFourHour" /></LabeledPicker>
+        </DemoCard>
+    </main>
 </div>
 
 @code {
-    private string _value12 = "12:00 PM";
-    private string _value24 = "14:30";
+    private sealed record NavItem(string Group, string Id, string Title);
+
+    private static readonly NavItem[] Nav =
+    {
+        new("Basic", "getting-started", "Getting started"),
+        new("Basic", "format-12h", "12h format"),
+        new("Basic", "format-24h", "24h format"),
+        new("Basic", "no-animation", "Without animation"),
+        new("Themes", "themes", "Theme gallery"),
+        new("Features", "editable", "Editable input"),
+        new("Features", "open-button", "Open from a button"),
+        new("Features", "increments", "Increment steps"),
+        new("Features", "smooth-snap", "Smooth hour snap"),
+        new("Features", "manual-switch", "Manual minute switch"),
+        new("Features", "custom-labels", "Custom labels"),
+        new("Features", "disabled", "Disabled"),
+        new("Advanced", "events", "Event callbacks"),
+        new("Advanced", "multiple", "Multiple pickers"),
+        new("Advanced", "external-api", "External API"),
+        new("Advanced", "localization", "Localization"),
+    };
+
+    private string _basic = "10:30 AM";
+    private string _v12 = "12:00 PM";
+    private string _v24 = "14:30";
+    private string _noAnim = "08:00 AM";
+    private string _theme12 = "09:15 AM";
+    private string _theme24 = "21:45";
     private TimePickerTheme _theme = TimePickerTheme.Basic;
+    private string _editable = "07:45 AM";
+    private string _button = "06:00 PM";
+    private string _increments = "10:00 AM";
+    private string _snapOn = "03:00 PM";
+    private string _snapOff = "03:00 PM";
+    private string _manual = "11:20 AM";
+    private string _labels = "01:00 PM";
+    private string _disabled = "12:00 PM";
+    private string _events = "12:00 PM";
+    private string _start = "09:00";
+    private string _end = "17:30";
+    private string _api = "04:20 PM";
+    private string _localized = "18:00";
+    private string? _apiResult;
     private string _log = string.Empty;
+
+    private TimePicker? _buttonPicker;
+    private TimePicker? _apiPicker;
+
+    private readonly TimePickerLabels _customLabels = new() { Ok = "Confirm", Cancel = "Close", Time = "Choose your time" };
+
+    private readonly TimePickerLabels _spanishLabels = new()
+    {
+        Ok = "Aceptar",
+        Cancel = "Cancelar",
+        Time = "Selecciona la hora",
+        HourLabel = "Hora",
+        MinuteLabel = "Minuto",
+        ClockLabel = "Reloj",
+        PeriodLabel = "Periodo",
+        TimeLabel = "Hora",
+        AnnounceHour = "Hora",
+        AnnounceMinute = "Minutos",
+        AnnounceAmSelected = "AM seleccionado",
+        AnnouncePmSelected = "PM seleccionado",
+        InvalidTimeFormat = "Formato de hora no válido"
+    };
+
+    private string Duration
+    {
+        get
+        {
+            if (!TimeOnly.TryParse(_start, out var s) || !TimeOnly.TryParse(_end, out var e)) return "–";
+            var span = e - s;
+            return $"{(int)span.TotalHours}h {span.Minutes:D2}m";
+        }
+    }
 
     private void OnConfirm(ConfirmEventData d)
     {
@@ -58,13 +213,116 @@
         Log($"confirm {d.Hour}:{d.Minutes}{type}");
     }
 
-    private void OnCancel() => Log("cancel");
-    private void OnSelectHour(SelectHourEventData d) => Log($"select hour {d.Hour}");
-    private void OnSelectMinute(SelectMinuteEventData d) => Log($"select minute {d.Minutes}");
+    private void Log(string message) => _log = $"{DateTime.Now:HH:mm:ss}  {message}\n{_log}";
 
-    private void Log(string message)
+    private void ReadValue()
     {
-        _log = $"{DateTime.Now:HH:mm:ss}  {message}\n{_log}";
-        StateHasChanged();
+        var v = _apiPicker!.GetValue();
+        _apiResult = $"Time: {v.Time}\nHour: {v.Hour}  Minutes: {v.Minutes}  Type: {v.Type ?? "–"}\nDegreesHours: {v.DegreesHours}  DegreesMinutes: {v.DegreesMinutes}";
     }
+
+    private const string CodeGettingStarted = """
+        <TimePicker @bind-Value="_time" />
+
+        @code {
+            private string _time = "10:30 AM";
+        }
+        """;
+
+    private const string Code12h = """<TimePicker @bind-Value="_time" ClockType="TimePickerClockType.TwelveHour" />""";
+
+    private const string Code24h = """<TimePicker @bind-Value="_time" ClockType="TimePickerClockType.TwentyFourHour" />""";
+
+    private const string CodeNoAnim = """<TimePicker @bind-Value="_time" Animation="false" />""";
+
+    private string CodeTheme => $"""
+        <link rel="stylesheet" href="_content/TimepickerUI.Blazor/css/index.css" />
+
+        <TimePicker @bind-Value="_time" Theme="TimePickerTheme.{_theme}" />
+        """;
+
+    private const string CodeEditable = """<TimePicker @bind-Value="_time" Editable="true" />""";
+
+    private const string CodeButton = """
+        <TimePicker @ref="_picker" @bind-Value="_time" />
+        <button @onclick="() => _picker!.OpenAsync()">Pick a time</button>
+
+        @code {
+            private TimePicker? _picker;
+        }
+        """;
+
+    private const string CodeIncrements = """<TimePicker @bind-Value="_time" IncrementHours="2" IncrementMinutes="15" />""";
+
+    private const string CodeSnap = """
+        <TimePicker @bind-Value="_a" SmoothHourSnap="true" />
+        <TimePicker @bind-Value="_b" SmoothHourSnap="false" />
+        """;
+
+    private const string CodeManual = """<TimePicker @bind-Value="_time" AutoSwitchToMinutes="false" />""";
+
+    private const string CodeLabels = """
+        <TimePicker @bind-Value="_time" Labels="_labels" />
+
+        @code {
+            private readonly TimePickerLabels _labels = new()
+            {
+                Ok = "Confirm",
+                Cancel = "Close",
+                Time = "Choose your time"
+            };
+        }
+        """;
+
+    private const string CodeDisabled = """<TimePicker @bind-Value="_time" Disabled="true" />""";
+
+    private const string CodeEvents = """
+        <TimePicker @bind-Value="_time"
+                    OnOpen="d => Log("open")"
+                    OnConfirm="d => Log($"confirm {d.Hour}:{d.Minutes} {d.Type}")"
+                    OnCancel="() => Log("cancel")"
+                    OnSelectHour="d => Log($"hour {d.Hour}")"
+                    OnSelectMinute="d => Log($"minute {d.Minutes}")"
+                    OnSelectAm="() => Log("AM")"
+                    OnSelectPm="() => Log("PM")" />
+        """;
+
+    private const string CodeMultiple = """
+        <TimePicker @bind-Value="_start" ClockType="TimePickerClockType.TwentyFourHour" />
+        <TimePicker @bind-Value="_end" ClockType="TimePickerClockType.TwentyFourHour" />
+
+        @code {
+            private string _start = "09:00";
+            private string _end = "17:30";
+            private TimeSpan Duration => TimeOnly.Parse(_end) - TimeOnly.Parse(_start);
+        }
+        """;
+
+    private const string CodeApi = """
+        <TimePicker @ref="_picker" @bind-Value="_time" />
+
+        @code {
+            private TimePicker? _picker;
+
+            private Task Open() => _picker!.OpenAsync();
+            private TimePickerValue Read() => _picker!.GetValue();
+        }
+        """;
+
+    private const string CodeLocalization = """
+        <TimePicker @bind-Value="_time"
+                    ClockType="TimePickerClockType.TwentyFourHour"
+                    Labels="_es" />
+
+        @code {
+            private readonly TimePickerLabels _es = new()
+            {
+                Ok = "Aceptar",
+                Cancel = "Cancelar",
+                Time = "Selecciona la hora",
+                HourLabel = "Hora",
+                MinuteLabel = "Minuto"
+            };
+        }
+        """;
 }

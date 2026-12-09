@@ -1,0 +1,14 @@
+<div>
+    @if (Label is not null)
+    {
+        <label class="field-label">@Label</label>
+    }
+    @ChildContent
+    <div class="demo-value">Value: <b>@Value</b></div>
+</div>
+
+@code {
+    [Parameter] public string? Label { get; set; }
+    [Parameter] public string? Value { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}
