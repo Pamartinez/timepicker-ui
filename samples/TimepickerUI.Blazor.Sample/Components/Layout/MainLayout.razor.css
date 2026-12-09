@@ -22,7 +22,12 @@
     font-size: 18px;
 }
 
-.theme-toggle {
+.header-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.icon-btn, .theme-toggle {
     display: grid;
     place-items: center;
     width: 44px;
@@ -35,7 +40,7 @@
     transition: color .15s, transform .2s;
 }
 
-    .theme-toggle:hover { color: var(--text); }
-    .theme-toggle:active { transform: scale(.94); }
-    .theme-toggle svg { width: 19px; height: 19px; }
+    .icon-btn:hover, .theme-toggle:hover { color: var(--text); }
+    .icon-btn:active, .theme-toggle:active { transform: scale(.94); }
+    .icon-btn svg, .theme-toggle svg { width: 19px; height: 19px; }
     .theme-toggle .sun { display: none; }
