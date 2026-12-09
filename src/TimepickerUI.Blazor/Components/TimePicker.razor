@@ -1,0 +1,137 @@
+@namespace TimepickerUI.Blazor
+
+<div class="tp-ui">
+    <input class="@_inputCssClass"
+           value="@Value"
+           placeholder="@Placeholder"
+           readonly
+           disabled="@Disabled"
+           aria-haspopup="dialog"
+           @onclick="OpenAsync"
+           @onfocus="OpenAsync" />
+</div>
+
+@if (_isMounted)
+{
+    <div class="@_modalCssClass"
+         data-theme="@Theme.ToDataThemeValue()"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="tp-ui-label-@_instanceId"
+         data-owner-id="@_instanceId"
+         style="transition:@(Animation ? "opacity 0.15s linear" : "none")"
+         @onclick="OnBackdropClick">
+        <div class="tp-ui-wrapper expanded" tabindex="0" @ref="_wrapperRef" @onclick:stopPropagation="true">
+
+            <div class="tp-ui-select-time" id="tp-ui-label-@_instanceId">@Labels.Time</div>
+
+            <div class="tp-ui-header">
+                <div class="tp-ui-wrapper-time @(Is24h ? "tp-ui-wrapper-time-24h" : "")" role="group" aria-label="@Labels.TimeLabel">
+                    <div class="tp-ui-input-wrapper">
+                        <div class="tp-ui-input-ripple-wrapper" data-md3-ripple>
+                            <input name="hour"
+                                   class="tp-ui-hour @(_mode == ClockMode.Hours ? "active" : "")"
+                                   readonly="@(!Editable)"
+                                   tabindex="0"
+                                   type="number"
+                                   min="@_hourMin"
+                                   max="@_hourMax"
+                                   value="@_hour"
+                                   aria-label="@Labels.HourLabel"
+                                   role="spinbutton"
+                                   aria-valuemin="@_hourMin"
+                                   aria-valuemax="@_hourMax"
+                                   aria-valuenow="@_hour"
+                                   aria-valuetext="@_hour"
+                                   @onclick="SwitchToHours"
+                                   @onchange="OnHourInputChanged" />
+                        </div>
+                    </div>
+                    <div class="tp-ui-dots" aria-hidden="true"><span></span><span></span></div>
+                    <div class="tp-ui-input-wrapper">
+                        <div class="tp-ui-input-ripple-wrapper" data-md3-ripple>
+                            <input name="minutes"
+                                   class="tp-ui-minutes @(_mode == ClockMode.Minutes ? "active" : "")"
+                                   readonly="@(!Editable)"
+                                   tabindex="0"
+                                   type="number"
+                                   min="0"
+                                   max="59"
+                                   value="@_minute"
+                                   aria-label="@Labels.MinuteLabel"
+                                   role="spinbutton"
+                                   aria-valuemin="0"
+                                   aria-valuemax="59"
+                                   aria-valuenow="@_minute"
+                                   aria-valuetext="@_minute"
+                                   @onclick="SwitchToMinutes"
+                                   @onchange="OnMinuteInputChanged" />
+                        </div>
+                    </div>
+                </div>
+
+                @if (!Is24h)
+                {
+                    <div class="tp-ui-wrapper-type-time" role="group" aria-label="@Labels.PeriodLabel">
+                        <div class="tp-ui-type-mode tp-ui-am tp-ui-ripple @(_amPm == "AM" ? "active" : "")"
+                             data-md3-ripple tabindex="0" role="button" aria-label="@Labels.Am"
+                             aria-pressed="@((_amPm == "AM").ToString().ToLowerInvariant())" data-type="AM"
+                             @onclick="SelectAm">@Labels.Am</div>
+                        <div class="tp-ui-type-mode tp-ui-pm tp-ui-ripple @(_amPm == "PM" ? "active" : "")"
+                             data-md3-ripple tabindex="0" role="button" aria-label="@Labels.Pm"
+                             aria-pressed="@((_amPm == "PM").ToString().ToLowerInvariant())" data-type="PM"
+                             @onclick="SelectPm">@Labels.Pm</div>
+                    </div>
+                }
+            </div>
+
+            <div class="tp-ui-mobile-clock-wrapper expanded">
+                <div class="tp-ui-body">
+                    <div class="tp-ui-clock-face @(_clockVisible ? "scale-in" : "")"
+                         role="group" aria-label="@Labels.ClockLabel"
+                         @ref="_clockFaceRef"
+                         @onpointerdown="OnPointerDown"
+                         @onpointerdown:preventDefault="true"
+                         @onpointermove="OnPointerMove"
+                         @onpointerup="OnPointerUp">
+                        <div class="tp-ui-dot" aria-hidden="true" style="pointer-events:none"></div>
+                        <div class="tp-ui-clock-hand @(_isInner ? "tp-ui-clock-hand-24h" : "") @(_handAnimating ? "tp-ui-tips-animation" : "")"
+                             aria-hidden="true"
+                             style="pointer-events:none;transform:rotateZ(@(_handAngle.ToString(System.Globalization.CultureInfo.InvariantCulture))deg)">
+                            <div class="tp-ui-circle-hand @(_smallCircle ? "small-circle" : "") @(_isInner ? "tp-ui-circle-hand-24h" : "")"></div>
+                        </div>
+                        <div class="tp-ui-tips-wrapper" aria-hidden="true" style="pointer-events:none">
+                            @foreach (var tip in _outerTips)
+                            {
+                                <span class="@tip.WrapperClass" style="left:@tip.Left;bottom:@tip.Bottom">
+                                    <span class="@tip.TipClass @(tip.Active ? "active" : "")">@tip.Text</span>
+                                </span>
+                            }
+                        </div>
+                        @if (Is24h && _mode == ClockMode.Hours)
+                        {
+                            <div class="tp-ui-tips-wrapper-24h" aria-hidden="true" style="pointer-events:none">
+                                @foreach (var tip in _innerTips)
+                                {
+                                    <span class="@tip.WrapperClass" style="left:@tip.Left;bottom:@tip.Bottom">
+                                        <span class="@tip.TipClass @(tip.Active ? "active" : "")">@tip.Text</span>
+                                    </span>
+                                }
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <div class="tp-ui-footer">
+                <div class="tp-ui-wrapper-btn">
+                    <div class="tp-ui-cancel-btn" data-md3-ripple tabindex="0" role="button"
+                         aria-label="@Labels.Cancel" @onclick="CancelAsync">@Labels.Cancel</div>
+                    <div class="tp-ui-ok-btn" data-md3-ripple tabindex="0" role="button"
+                         aria-label="@Labels.Ok" @onclick="ConfirmAsync">@Labels.Ok</div>
+                </div>
+            </div>
+        </div>
+        <div class="timepicker-announcer sr-only" role="status" aria-live="polite" aria-atomic="true">@_announcement</div>
+    </div>
+}

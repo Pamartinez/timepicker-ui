@@ -1,0 +1,70 @@
+@page "/"
+@rendermode InteractiveServer
+
+<PageTitle>TimepickerUI.Blazor demo</PageTitle>
+
+<div style="max-width:720px;margin:2rem auto;font-family:system-ui,sans-serif">
+    <h1>TimepickerUI.Blazor</h1>
+    <p>Native C#/Razor analog clock — port of timepicker-ui. Click a field to open the picker.</p>
+
+    <div style="display:flex;flex-wrap:wrap;gap:2rem;margin-top:1.5rem">
+        <div>
+            <label style="display:block;font-size:.8rem;text-transform:uppercase;color:#666">12-hour</label>
+            <TimePicker @bind-Value="_value12"
+                        ClockType="TimePickerClockType.TwelveHour"
+                        Theme="_theme"
+                        OnConfirm="OnConfirm"
+                        OnCancel="OnCancel"
+                        OnSelectHour="OnSelectHour"
+                        OnSelectMinute="OnSelectMinute" />
+            <div style="font-size:.85rem;margin-top:.25rem">Value: <b>@_value12</b></div>
+        </div>
+
+        <div>
+            <label style="display:block;font-size:.8rem;text-transform:uppercase;color:#666">24-hour</label>
+            <TimePicker @bind-Value="_value24"
+                        ClockType="TimePickerClockType.TwentyFourHour"
+                        Theme="_theme"
+                        OnConfirm="OnConfirm" />
+            <div style="font-size:.85rem;margin-top:.25rem">Value: <b>@_value24</b></div>
+        </div>
+    </div>
+
+    <div style="margin-top:1.5rem">
+        <label style="display:block;font-size:.8rem;text-transform:uppercase;color:#666">Theme</label>
+        <select @bind="_theme" style="padding:.4rem">
+            @foreach (var t in Enum.GetValues<TimePickerTheme>())
+            {
+                <option value="@t">@t</option>
+            }
+        </select>
+    </div>
+
+    <div style="margin-top:1.5rem">
+        <h3 style="font-size:1rem">Event log</h3>
+        <pre style="background:#f4f4f5;padding:1rem;border-radius:8px;max-height:200px;overflow:auto;font-size:.8rem">@_log</pre>
+    </div>
+</div>
+
+@code {
+    private string _value12 = "12:00 PM";
+    private string _value24 = "14:30";
+    private TimePickerTheme _theme = TimePickerTheme.Basic;
+    private string _log = string.Empty;
+
+    private void OnConfirm(ConfirmEventData d)
+    {
+        var type = d.Type is null ? string.Empty : " " + d.Type;
+        Log($"confirm {d.Hour}:{d.Minutes}{type}");
+    }
+
+    private void OnCancel() => Log("cancel");
+    private void OnSelectHour(SelectHourEventData d) => Log($"select hour {d.Hour}");
+    private void OnSelectMinute(SelectMinuteEventData d) => Log($"select minute {d.Minutes}");
+
+    private void Log(string message)
+    {
+        _log = $"{DateTime.Now:HH:mm:ss}  {message}\n{_log}";
+        StateHasChanged();
+    }
+}
