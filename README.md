@@ -10,6 +10,8 @@ reduced-motion). Works in Blazor Server and WebAssembly.
   <img src="docs/images/timepicker-12h.png" alt="12-hour analog clock picker, Basic theme" width="420" />
 </p>
 
+<p align="center"><b><a href="https://pamartinez.github.io/timepicker-ui/">Live demo →</a></b></p>
+
 ## Layout
 
 ```
@@ -20,7 +22,7 @@ blazor/
     Models/                         ← enums, labels, value + event payload records
     wwwroot/css/                    ← compiled timepicker-ui CSS themes (static web assets)
     wwwroot/timepicker-ui-blazor.js ← minimal interop module
-  samples/TimepickerUI.Blazor.Sample/ ← Blazor Server demo host (net10.0, verification only)
+  samples/TimepickerUI.Blazor.Sample/ ← Blazor WebAssembly examples site (net10.0), deployed to GitHub Pages
   scripts/sync-css.sh               ← re-copies compiled CSS from ../dist after an SCSS change
 ```
 
